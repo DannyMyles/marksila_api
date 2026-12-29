@@ -28,6 +28,9 @@ export const siteSettingsSchema = z
         highlight: text(120),
         subtitle: text(600),
         imageUrl: optionalUrl,
+        // Slideshow photos for the homepage hero; when empty, the frontend
+        // falls back to imageUrl (one photo) or its own built-in defaults.
+        images: z.array(urlOrPathSchema).max(6),
         primaryCtaLabel: text(40),
         primaryCtaUrl: optionalUrl,
         secondaryCtaLabel: text(40),

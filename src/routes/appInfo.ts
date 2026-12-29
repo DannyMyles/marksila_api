@@ -7,6 +7,8 @@ import { normalizeWhatsAppNumber } from '../services/whatsapp';
 import { mergeSiteSettings, parseSiteSettings, siteSettingsSchema } from '../services/siteSettings';
 import { deliverEmail, deliveryMessage, isEmailConfigured } from '../mailer';
 import { phoneSchema } from '../utils/validation';
+import { ApiError } from '../middleware/errorHandler';
+import { uploadBrandingImage, uploadUrl } from '../uploads';
 
 export const appInfoRouter = Router();
 
@@ -113,6 +115,23 @@ appInfoRouter.put('/', requireAdminKey, async (req, res, next) => {
     });
     invalidateTenantCache();
     res.json({ ...publicInfo(app), notificationEmail: app.notificationEmail, frontendUrl: app.frontendUrl, message: 'Settings saved' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * @openapi
+ * /api/v1/app/image:
+ *   post:
+ *     summary: Upload an image for a site-content slot (hero, about, team, a page banner, ...) and get back its URL to save into `settings` (admin)
+ *     tags: [App]
+ *     security: [{ AdminKey: [] }, { BearerAuth: [] }]
+ */
+appInfoRouter.post('/image', requireAdminKey, uploadBrandingImage.single('image'), (req, res, next) => {
+  try {
+    if (!req.file) throw new ApiError(400, 'An image file is required');
+    res.status(201).json({ url: uploadUrl(req, 'branding', req.file.filename) });
   } catch (err) {
     next(err);
   }
